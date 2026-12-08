@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f6a40"/>
+      <stop offset=".55" stop-color="#004225"/>
+      <stop offset="1" stop-color="#002616"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".32" cy=".18" r=".75">
+      <stop offset="0" stop-color="#5cc28c" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#5cc28c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe8e2"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d3ddd7"/>
+      <stop offset="1" stop-color="#b3c3b9"/>
+    </linearGradient>
+    <linearGradient id="right" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fb3a7"/>
+      <stop offset="1" stop-color="#7f968a"/>
+    </linearGradient>
+    <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="13" height="13" fill="#fbf8ef"/>
+      <rect width="3.2" height="13" fill="#004225"/>
+    </pattern>
+    <pattern id="hatch2" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="13" height="13" fill="#f1ead6"/>
+      <rect width="3.2" height="13" fill="#004225"/>
+    </pattern>
+    <pattern id="hatch3" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="13" height="13" fill="#e6dec4"/>
+      <rect width="3.2" height="13" fill="#004225"/>
+    </pattern>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <clipPath id="sq"><rect width="512" height="512"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#sq)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <!-- faint engineering grid -->
+    <g stroke="#ffffff" stroke-opacity=".05" stroke-width="2">
+      <path d="M0 128H512M0 256H512M0 384H512M128 0V512M256 0V512M384 0V512"/>
+    </g>
+  </g>
+
+  <g transform="translate(256 256) scale(.8) translate(-246 -260)">
+    <!-- ground shadow -->
+    <ellipse cx="256" cy="428" rx="128" ry="20" fill="#000" opacity=".35" filter="url(#soft)"/>
+
+    <g stroke="#0a2416" stroke-width="5" stroke-linejoin="round">
+      <!-- outer faces (L-shaped after the corner cut-away) -->
+      <path fill="url(#top)" d="M256 116L385.9 191L320.95 228.5L256 191L191.05 228.5L126.1 191Z"/>
+      <path fill="url(#left)" d="M126.1 191L191.05 228.5L191.05 303.5L256 341L256 416L126.1 341Z"/>
+      <path fill="url(#right)" d="M385.9 191L385.9 341L256 416L256 341L320.95 303.5L320.95 228.5Z"/>
+      <!-- cut faces: section hatching, 45° (ISO 128) -->
+      <path fill="url(#hatch2)" d="M256 191L191.05 228.5L191.05 303.5L256 266Z"/>
+      <path fill="url(#hatch3)" d="M256 191L320.95 228.5L320.95 303.5L256 266Z"/>
+      <path fill="url(#hatch)" d="M256 266L320.95 303.5L256 341L191.05 303.5Z"/>
+    </g>
+
+    <!-- dimension (signal yellow) -->
+    <g stroke="#f2c14e" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M117.4 346L82.8 366M247.3 421L212.7 441"/>
+      <path d="M100 364L216 431"/>
+    </g>
+    <g fill="#f2c14e">
+      <path d="M93.2 360L112.3 362.9L105.3 375.1Z"/>
+      <path d="M223.1 435L204 432.1L211 419.9Z"/>
+    </g>
+    <!-- measure points -->
+    <circle cx="256" cy="116" r="9" fill="#f2c14e" stroke="#0a2416" stroke-width="4"/>
+    <circle cx="385.9" cy="341" r="9" fill="#ffffff" stroke="#0a2416" stroke-width="4"/>
+  </g>
+</svg>

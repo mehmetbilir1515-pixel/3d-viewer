@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>3D Viewer</title>
+<meta name="claude:search" content="Mobile-first 3D CAD viewer for STEP, STL, OBJ, GLB and HTML (Plotly/three.js) models. Rotate and zoom, measure edges, circles, faces and distances, take hatched cross-sections and switch display styles such as wireframe, hidden lines and shaded with edges. British racing green interface in Turkish, English and German.">
+<meta name="description" content="STEP, STL, OBJ ve HTML 3D modellerini telefonda aç, döndür, ölç ve kesit al.">
+<!-- link previews (WhatsApp, Teams…); web\build.ps1 makes og:image absolute and adds og:url for the published site -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3D Viewer">
+<meta property="og:title" content="3D Viewer">
+<meta property="og:description" content="STEP, STL, OBJ ve HTML 3D modellerini telefonda aç, döndür, ölç ve kesit al.">
+<meta property="og:image" content="https://mehmetbilir1515-pixel.github.io/3d-viewer/icons/icon-512.png">
+<meta property="og:url" content="https://mehmetbilir1515-pixel.github.io/3d-viewer/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#004225">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3D Viewer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.1/src/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<!-- SVG symbol library (SF-Symbols-like, 24px grid, stroke icons) -->
+<svg class="sprite" aria-hidden="true">
+  <defs>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="7.8" cy="12" r="1.1" class="fill"/><circle cx="12" cy="12" r="1.1" class="fill"/><circle cx="16.2" cy="12" r="1.1" class="fill"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><path d="M12 12v9l8-4.5v-9z" class="fill soft"/><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-views" viewBox="0 0 24 24"><path d="M4 8.5V5a1 1 0 0 1 1-1h3.5M15.5 4H19a1 1 0 0 1 1 1v3.5M20 15.5V19a1 1 0 0 1-1 1h-3.5M8.5 20H5a1 1 0 0 1-1-1v-3.5"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M7.8 9.6L12 12l4.2-2.4M12 12v4.8"/></symbol>
+    <symbol id="i-measure" viewBox="0 0 24 24"><path d="M3.3 16.2L16.2 3.3l4.5 4.5L7.8 20.7z"/><path d="M6.9 12.6l1.8 1.8M9.6 9.9l1.2 1.2M12.3 7.2l1.8 1.8M15 4.5l1.2 1.2"/></symbol>
+    <symbol id="i-section" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 20.5l17-17"/><path d="M8.3 20.5l12.2-12.2M13 20.5l7.5-7.5M17.4 20.5l3.1-3.1" class="thin"/></symbol>
+    <symbol id="i-model" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.6-8.5 4.6-8.5-4.6z"/><path d="M3.5 12.2l8.5 4.6 8.5-4.6"/><path d="M3.5 16.3l8.5 4.6 8.5-4.6" class="thin"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.8 11.2L12 4l8.2 7.2"/><path d="M6 9.6V20h4.5v-5h3v5H18V9.6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 5.8A9.9 9.9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.3 7.4C3.9 9.1 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1.1"/><path d="M3.5 3.5l17 17"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3.8h6l-.9 5.2 3.1 3.2V14H6.8v-1.8L9.9 9z"/><path d="M12 14v6.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.8h16M9.3 6.8V4.2h5.4v2.6M6.2 6.8l.9 13h9.8l.9-13"/><path d="M10 10.5v6M14 10.5v6" class="thin"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M7.8 7.7L12 3.5l4.2 4.2"/><path d="M8.5 10.5H6a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-2.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.5a1 1 0 0 1 1-1h3l1.8-2.5h5.4l1.8 2.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3.2 2.8 14.8 0 18M12 3c-2.8 3.2-2.8 14.8 0 18"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9.5M18.5 7H20M4 17h3.5M12.5 17H20"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></symbol>
+    <symbol id="i-rot-l" viewBox="0 0 24 24"><path d="M5.2 13.5A7 7 0 1 0 7 7.6"/><path d="M4.8 4.2v4.2H9"/></symbol>
+    <symbol id="i-rot-r" viewBox="0 0 24 24"><path d="M18.8 13.5A7 7 0 1 1 17 7.6"/><path d="M19.2 4.2v4.2H15"/></symbol>
+    <symbol id="i-normal" viewBox="0 0 24 24"><path d="M3.5 19.5h17"/><path d="M12 19.5V5"/><path d="M8.3 8.7L12 5l3.7 3.7"/><path d="M12 16h3.5v3.5" class="thin"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" class="dash"/><path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.4" class="fill"/></symbol>
+    <symbol id="i-isolate" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="8" rx="1.5"/><path d="M4 7.5V4h3.5M16.5 4H20v3.5M20 16.5V20h-3.5M7.5 20H4v-3.5"/></symbol>
+    <symbol id="i-transparent" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="12" height="12" rx="2"/><rect x="8.5" y="8.5" width="12" height="12" rx="2" class="dash"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" class="fill"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.2-1.2"/></symbol>
+    <symbol id="i-explode" viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M4 4l3 3M20 4l-3 3M4 20l3-3M20 20l-3-3"/><path d="M4 4h3M4 4v3M20 4h-3M20 4v3M4 20h3M4 20v-3M20 20h-3M20 20v-3" class="thin"/></symbol>
+    <symbol id="i-perspective" viewBox="0 0 24 24"><path d="M3.5 6l17-2.5v17L3.5 18z"/><path d="M3.5 12h17M12 4.8v14.4" class="thin"/></symbol>
+  </defs>
+</svg>
+
+<div id="app" class="no-model">
+  <!-- Content layer: 3D viewport -->
+  <div id="viewport" aria-label="3D">
+    <div id="labels" aria-live="polite"></div>
+  </div>
+
+  <!-- Welcome / empty state -->
+  <section id="welcome" aria-labelledby="welcomeTitle">
+    <div class="welcome-lang seg seg-sm" role="radiogroup" data-setting="lang">
+      <button type="button" data-value="tr">TR</button>
+      <button type="button" data-value="en">EN</button>
+      <button type="button" data-value="de">DE</button>
+    </div>
+    <div class="welcome-inner">
+      <img class="welcome-icon" src="icons/icon.svg" alt="" width="96" height="96">
+      <h1 id="welcomeTitle" class="wordmark"><span>3D</span> Viewer</h1>
+      <p class="tagline" data-i18n="app.tagline"></p>
+      <div class="welcome-actions">
+        <button type="button" class="btn btn-prominent btn-lg" data-action="open">
+          <svg class="ic"><use href="#i-folder"/></svg><span data-i18n="w.open"></span>
+        </button>
+        <button type="button" class="btn btn-tinted btn-lg" data-action="sample">
+          <svg class="ic"><use href="#i-cube"/></svg><span data-i18n="w.sample"></span>
+        </button>
+      </div>
+      <p class="formats" data-i18n="w.formats"></p>
+      <p class="drop-hint" data-i18n="w.drop"></p>
+      <div id="recentWrap" class="recent" hidden>
+        <h2 class="section-title" data-i18n="w.recent"></h2>
+        <ul id="recentList" class="list inset"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Functional layer -->
+  <header id="topbar" class="glass topbar">
+    <button type="button" class="icon-btn" data-action="open" data-i18n-aria="a.open"><svg class="ic"><use href="#i-folder"/></svg></button>
+    <div class="titlebox">
+      <div id="fileName" class="file-name">3D Viewer</div>
+      <div id="fileMeta" class="file-meta"></div>
+    </div>
+    <button type="button" class="icon-btn" data-sheet="more" data-i18n-aria="set.title"><svg class="ic"><use href="#i-more"/></svg></button>
+  </header>
+
+  <div id="cubeWrap" class="cube-wrap">
+    <div id="viewcube" role="group" data-i18n-aria="tb.views"></div>
+    <div class="cube-buttons">
+      <button type="button" class="glass mini-btn" data-action="home" data-i18n-aria="v.home"><svg class="ic"><use href="#i-home"/></svg></button>
+      <button type="button" class="glass mini-btn" data-action="fit" data-i18n-aria="v.fit"><svg class="ic"><use href="#i-fit"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Selection bar (part picked in normal mode) -->
+  <div id="selbar" class="glass selbar" hidden>
+    <div class="selbar-text"><span id="selName" class="sel-name"></span><span id="selSub" class="sel-sub"></span></div>
+    <div class="selbar-actions">
+      <button type="button" class="icon-btn sm" data-sel="hide" data-i18n-aria="mo.hide"><svg class="ic"><use href="#i-eye-off"/></svg></button>
+      <button type="button" class="icon-btn sm" data-sel="isolate" data-i18n-aria="mo.isolate"><svg class="ic"><use href="#i-isolate"/></svg></button>
+      <button type="button" class="icon-btn sm" data-sel="transparent" data-i18n-aria="mo.transparent"><svg class="ic"><use href="#i-transparent"/></svg></button>
+      <button type="button" class="icon-btn sm" data-sel="normal" data-i18n-aria="v.normalTo"><svg class="ic"><use href="#i-normal"/></svg></button>
+      <button type="button" class="icon-btn sm" data-sel="pivot" data-i18n-aria="c.pivot"><svg class="ic"><use href="#i-target"/></svg></button>
+      <button type="button" class="icon-btn sm" data-sel="close" data-i18n-aria="g.close"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+
+  <div id="hintbar" class="glass hintbar" hidden></div>
+
+  <!-- Bottom toolbar -->
+  <nav id="toolbar" class="glass toolbar" role="toolbar" data-i18n-aria="tb.tools">
+    <button type="button" class="tool" data-sheet="display"><svg class="ic"><use href="#i-display"/></svg><span data-i18n="tb.display"></span></button>
+    <button type="button" class="tool" data-sheet="views"><svg class="ic"><use href="#i-views"/></svg><span data-i18n="tb.views"></span></button>
+    <button type="button" class="tool" data-sheet="measure"><svg class="ic"><use href="#i-measure"/></svg><span data-i18n="tb.measure"></span></button>
+    <button type="button" class="tool" data-sheet="section"><svg class="ic"><use href="#i-section"/></svg><span data-i18n="tb.section"></span><i class="dot" id="sectionDot" hidden></i></button>
+    <button type="button" class="tool" data-sheet="model"><svg class="ic"><use href="#i-model"/></svg><span data-i18n="tb.model"></span></button>
+  </nav>
+
+  <!-- ============ SHEETS ============ -->
+
+  <!-- Display -->
+  <section class="sheet glass-sheet" id="sheet-display" role="dialog" aria-modal="false" aria-labelledby="h-display" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="h-display" data-i18n="tb.display"></h2><button type="button" class="icon-btn sm close" data-close data-i18n-aria="g.close"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="style-grid" role="radiogroup" data-i18n-aria="tb.display" id="styleGrid"></div>
+      <div class="group">
+        <label class="row toggle-row"><span data-i18n="opt.perspective"></span><input type="checkbox" class="switch" data-setting="perspective"></label>
+        <label class="row toggle-row"><span data-i18n="opt.tangent"></span><input type="checkbox" class="switch" data-setting="tangentEdges"></label>
+        <label class="row toggle-row"><span data-i18n="opt.silhouette"></span><input type="checkbox" class="switch" data-setting="silhouettes"></label>
+        <div class="row"><span data-i18n="opt.background"></span>
+          <div class="seg seg-sm" role="radiogroup" data-setting="background">
+            <button type="button" data-value="gradient" data-i18n="bg.gradient"></button>
+            <button type="button" data-value="light" data-i18n="bg.light"></button>
+            <button type="button" data-value="dark" data-i18n="bg.dark"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Views -->
+  <section class="sheet glass-sheet" id="sheet-views" role="dialog" aria-modal="false" aria-labelledby="h-views" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="h-views" data-i18n="tb.views"></h2><button type="button" class="icon-btn sm close" data-close data-i18n-aria="g.close"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="view-grid">
+        <button type="button" class="view-btn" data-view="top"><span class="vb-ic vb-top"></span><span data-i18n="v.top"></span></button>
+        <button type="button" class="view-btn" data-view="front"><span class="vb-ic vb-front"></span><span data-i18n="v.front"></span></button>
+        <button type="button" class="view-btn" data-view="back"><span class="vb-ic vb-back"></span><span data-i18n="v.back"></span></button>
+        <button type="button" class="view-btn" data-view="left"><span class="vb-ic vb-left"></span><span data-i18n="v.left"></span></button>
+        <button type="button" class="view-btn" data-view="right"><span class="vb-ic vb-right"></span><span data-i18n="v.right"></span></button>
+        <button type="button" class="view-btn" data-view="bottom"><span class="vb-ic vb-bottom"></span><span data-i18n="v.bottom"></span></button>
+        <button type="button" class="view-btn" data-view="iso"><span class="vb-ic vb-iso"></span><span data-i18n="v.iso"></span></button>
+        <button type="button" class="view-btn" data-view="dimetric"><span class="vb-ic vb-iso"></span><span data-i18n="v.dimetric"></span></button>
+        <button type="button" class="view-btn" data-view="trimetric"><span class="vb-ic vb-iso"></span><span data-i18n="v.trimetric"></span></button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-gray" data-action="normalTo"><svg class="ic"><use href="#i-normal"/></svg><span data-i18n="v.normalTo"></span></button>
+        <button type="button" class="btn btn-gray icon-only" data-action="rollLeft" data-i18n-aria="v.rotL"><svg class="ic"><use href="#i-rot-l"/></svg></button>
+        <button type="button" class="btn btn-gray icon-only" data-action="rollRight" data-i18n-aria="v.rotR"><svg class="ic"><use href="#i-rot-r"/></svg></button>
+      </div>
+      <div class="group">
+        <label class="row toggle-row"><span data-i18n="opt.perspective"></span><input type="checkbox" class="switch" data-setting="perspective"></label>
+        <button type="button" class="row link-row" data-action="setHome"><span data-i18n="v.setHome"></span><svg class="ic chevron"><use href="#i-home"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Measure -->
+  <section class="sheet glass-sheet compact" id="sheet-measure" role="dialog" aria-modal="false" aria-labelledby="h-measure" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="h-measure" data-i18n="tb.measure"></h2><button type="button" class="icon-btn sm close" data-close data-i18n-aria="g.close"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="seg seg-full" role="radiogroup" id="measureMode">
+        <button type="button" data-value="smart" data-i18n="m.smart"></button>
+        <button type="button" data-value="p2p" data-i18n="m.p2p"></button>
+        <button type="button" data-value="angle" data-i18n="m.angle"></button>
+      </div>
+      <div id="measureChips" class="chips"></div>
+      <p id="measureHint" class="hint"></p>
+      <dl id="measureResults" class="results"></dl>
+      <div class="btn-row">
+        <button type="button" class="btn btn-gray" data-action="measureClear"><svg class="ic"><use href="#i-close"/></svg><span data-i18n="m.clear"></span></button>
+        <button type="button" class="btn btn-gray" data-action="measurePin"><svg class="ic"><use href="#i-pin"/></svg><span data-i18n="m.pin"></span></button>
+        <button type="button" class="btn btn-gray icon-only" data-action="measureClearPinned" data-i18n-aria="m.clearPinned"><svg class="ic"><use href="#i-trash"/></svg></button>
+      </div>
+      <div class="group">
+        <label class="row toggle-row"><span data-i18n="m.xyz"></span><input type="checkbox" class="switch" data-setting="showXYZ"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section -->
+  <section class="sheet glass-sheet compact" id="sheet-section" role="dialog" aria-modal="false" aria-labelledby="h-section" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="h-section" data-i18n="tb.section"></h2>
+      <input type="checkbox" class="switch" id="sectionOn" data-i18n-aria="s.enable">
+      <button type="button" class="icon-btn sm close" data-close data-i18n-aria="g.close"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="seg seg-full" role="radiogroup" id="sectionPlane">
+        <button type="button" data-value="front"><span data-i18n="s.front"></span><small class="axis" data-axis="front"></small></button>
+        <button type="button" data-value="top"><span data-i18n="s.top"></span><small class="axis" data-axis="top"></small></button>
+        <button type="button" data-value="right"><span data-i18n="s.right"></span><small class="axis" data-axis="right"></small></button>
+        <button type="button" data-value="face"><span data-i18n="s.face"></span><small class="axis">▱</small></button>
+      </div>
+      <div class="slider-row">
+        <label for="secOffset" data-i18n="s.offset"></label>
+        <input type="range" id="secOffset" min="-1" max="1" step="0.001" value="0">
+        <input type="text" inputmode="decimal" id="secOffsetNum" class="num" aria-describedby="secOffsetUnit">
+        <span id="secOffsetUnit" class="unit">mm</span>
+      </div>
+      <div class="slider-row">
+        <label for="secAngA" data-i18n="s.angleA"></label>
+        <input type="range" id="secAngA" min="-90" max="90" step="0.5" value="0">
+        <output id="secAngAVal" class="num">0°</output>
+      </div>
+      <div class="slider-row">
+        <label for="secAngB" data-i18n="s.angleB"></label>
+        <input type="range" id="secAngB" min="-90" max="90" step="0.5" value="0">
+        <output id="secAngBVal" class="num">0°</output>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-gray" data-action="sectionFlip"><svg class="ic"><use href="#i-flip"/></svg><span data-i18n="s.flip"></span></button>
+        <button type="button" class="btn btn-gray" data-action="sectionView"><svg class="ic"><use href="#i-normal"/></svg><span data-i18n="s.viewNormal"></span></button>
+        <button type="button" class="btn btn-gray icon-only" data-action="sectionReset" data-i18n-aria="s.reset"><svg class="ic"><use href="#i-rot-l"/></svg></button>
+      </div>
+      <div class="group">
+        <label class="row toggle-row"><span data-i18n="s.cap"></span><input type="checkbox" class="switch" data-setting="sectionCap"></label>
+        <label class="row toggle-row"><span data-i18n="s.hatch"></span><input type="checkbox" class="switch" data-setting="sectionHatch"></label>
+        <label class="row toggle-row"><span data-i18n="s.showPlane"></span><input type="checkbox" class="switch" data-setting="sectionShowPlane"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Model -->
+  <section class="sheet glass-sheet" id="sheet-model" role="dialog" aria-modal="false" aria-labelledby="h-model" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="h-model" data-i18n="tb.model"></h2><button type="button" class="icon-btn sm close" data-close data-i18n-aria="g.close"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="seg seg-full" role="tablist" id="modelTabs">
+        <button type="button" data-value="parts" data-i18n="mo.parts"></button>
+        <button type="button" data-value="props" data-i18n="mo.props"></button>
+      </div>
+      <div id="modelParts">
+        <div class="slider-row">
+          <label for="explode"><svg class="ic inline"><use href="#i-explode"/></svg><span data-i18n="mo.explode"></span></label>
+          <input type="range" id="explode" min="0" max="1" step="0.01" value="0">
+          <output id="explodeVal" class="num">0%</output>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gray" data-action="showAll"><svg class="ic"><use href="#i-eye"/></svg><span data-i18n="mo.showAll"></span></button>
+        </div>
+        <ul id="partList" class="list inset parts"></ul>
+      </div>
+      <div id="modelProps" hidden>
+        <div class="row"><span data-i18n="p.material"></span>
+          <select id="matSelect" class="select"></select>
+        </div>
+        <div class="row"><span data-i18n="p.density"></span>
+          <span class="density"><input type="text" inputmode="decimal" id="density" class="num"> <span class="unit">g/cm³</span></span>
+        </div>
+        <dl id="propResults" class="results"></dl>
+        <p id="propNote" class="footnote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- More / settings -->
+  <section class="sheet glass-sheet" id="sheet-more" role="dialog" aria-modal="false" aria-labelledby="h-more" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="h-more" data-i18n="set.title"></h2><button type="button" class="icon-btn sm close" data-close data-i18n-aria="g.close"><svg class="ic"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="action-grid">
+        <button type="button" class="action-tile" data-action="open"><svg class="ic"><use href="#i-folder"/></svg><span data-i18n="a.open"></span></button>
+        <button type="button" class="action-tile" data-action="screenshot"><svg class="ic"><use href="#i-camera"/></svg><span data-i18n="a.screenshot"></span></button>
+        <button type="button" class="action-tile" data-action="fullscreen"><svg class="ic"><use href="#i-fullscreen"/></svg><span data-i18n="a.fullscreen"></span></button>
+        <button type="button" class="action-tile" data-action="closeModel"><svg class="ic"><use href="#i-close"/></svg><span data-i18n="a.close"></span></button>
+      </div>
+      <div class="group">
+        <div class="row"><span><svg class="ic inline"><use href="#i-globe"/></svg> <span data-i18n="set.language"></span></span>
+          <div class="seg seg-sm" role="radiogroup" data-setting="lang">
+            <button type="button" data-value="tr">Türkçe</button>
+            <button type="button" data-value="en">English</button>
+            <button type="button" data-value="de">Deutsch</button>
+          </div>
+        </div>
+        <div class="row"><span data-i18n="set.units"></span>
+          <div class="seg seg-sm" role="radiogroup" data-setting="units">
+            <button type="button" data-value="mm">mm</button>
+            <button type="button" data-value="cm">cm</button>
+            <button type="button" data-value="m">m</button>
+            <button type="button" data-value="in">in</button>
+          </div>
+        </div>
+        <div class="row"><span data-i18n="set.decimals"></span>
+          <div class="stepper"><button type="button" data-step="decimals:-1" aria-label="−">−</button><output id="decimalsVal">2</output><button type="button" data-step="decimals:1" aria-label="+">+</button></div>
+        </div>
+        <div class="row"><span data-i18n="set.meshUnit"></span>
+          <div class="seg seg-sm" role="radiogroup" data-setting="meshUnit">
+            <button type="button" data-value="mm">mm</button>
+            <button type="button" data-value="cm">cm</button>
+            <button type="button" data-value="m">m</button>
+            <button type="button" data-value="in">in</button>
+          </div>
+        </div>
+        <div class="row"><span data-i18n="set.upAxis"></span>
+          <div class="seg seg-sm" role="radiogroup" data-setting="upAxis">
+            <button type="button" data-value="y">Y</button>
+            <button type="button" data-value="z">Z</button>
+          </div>
+        </div>
+        <div class="row"><span data-i18n="set.navigation"></span>
+          <div class="seg seg-sm" role="radiogroup" data-setting="navigation">
+            <button type="button" data-value="free" data-i18n="nav.free"></button>
+            <button type="button" data-value="turntable" data-i18n="nav.turntable"></button>
+          </div>
+        </div>
+        <div class="row"><span data-i18n="set.quality"></span>
+          <div class="seg seg-sm" role="radiogroup" data-setting="quality">
+            <button type="button" data-value="draft" data-i18n="q.draft"></button>
+            <button type="button" data-value="normal" data-i18n="q.normal"></button>
+            <button type="button" data-value="fine" data-i18n="q.fine"></button>
+          </div>
+        </div>
+      </div>
+      <p class="footnote" data-i18n="set.gestures"></p>
+      <p class="footnote about"><strong>3D Viewer</strong> · <span id="appVersion"></span> · <span data-i18n="set.about"></span></p>
+    </div>
+  </section>
+
+  <!-- Interactive HTML fallback -->
+  <section id="htmlView" class="html-view" hidden>
+    <div class="glass html-bar">
+      <span class="html-note" data-i18n="h.note"></span>
+      <button type="button" class="btn btn-gray sm" data-action="closeHtml" data-i18n="g.close"></button>
+    </div>
+    <iframe id="htmlFrame" title="HTML" sandbox="allow-scripts allow-pointer-lock allow-popups"></iframe>
+  </section>
+
+  <!-- Loading -->
+  <div id="loading" class="loading" hidden>
+    <div class="glass loading-card" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loadingText" class="loading-text"></div>
+      <div class="progress"><div id="loadingBar"></div></div>
+    </div>
+  </div>
+
+  <canvas id="loupe" class="loupe" width="10" height="10" hidden></canvas>
+  <div id="toast" class="toast glass" role="status" aria-live="polite" hidden></div>
+  <div id="dropzone" class="dropzone" hidden><div data-i18n="w.dropHere"></div></div>
+  <input type="file" id="fileInput" multiple hidden>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
